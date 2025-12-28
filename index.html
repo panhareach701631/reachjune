@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KerKer 💜 Goblin | Secure Love Portal</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --kerker-color: #7c4dff;
+            --goblin-color: #ff4081;
+            --angry-color: #ff4757;
+            --dark-bg: #0f0f1e;
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1a2e 50%, #2d2b55 100%);
+            color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+        
+        /* Background effects */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(124, 77, 255, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 64, 129, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(124, 77, 255, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 70% 30%, rgba(255, 64, 129, 0.1) 0%, transparent 40%);
+            z-index: -1;
+        }
+        
+        /* Security Overlay */
+        .security-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 15, 30, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+        }
+        
+        .security-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .angry-message {
+            background: linear-gradient(135deg, rgba(255, 71, 87, 0.9), rgba(255, 40, 40, 0.9));
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 3rem;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 
+                0 0 50px rgba(255, 71, 87, 0.6),
+                inset 0 0 20px rgba(255, 255, 255, 0.1);
+            animation: shake 0.5s ease infinite alternate;
+        }
+        
+        @keyframes shake {
+            0% { transform: translateX(-5px); }
+            100% { transform: translateX(5px); }
+        }
+        
+        @keyframes angryPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+        
+        @keyframes fire {
+            0% { text-shadow: 0 0 10px #ff4757; }
+            50% { text-shadow: 0 0 30px #ff3838, 0 0 20px #ff3838; }
+            100% { text-shadow: 0 0 10px #ff4757; }
+        }
+        
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px currentColor; }
+            50% { text-shadow: 0 0 20px currentColor; }
+        }
+        
+        .angry-emoji {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            animation: angryPulse 0.5s infinite;
+        }
+        
+        .angry-text {
+            font-size: 2rem;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 1rem;
+            animation: fire 1s infinite;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .warning-text {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .security-btn {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+        
+        .security-btn:hover {
+            background: rgba(255, 71, 87, 0.8);
+            transform: scale(1.05);
+        }
+        
+        /* Login Card */
+        .login-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            animation: fadeUp 1s ease;
+            max-width: 420px;
+            width: 100%;
+        }
+        
+        /* Love Card */
+        .love-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            box-shadow: 
+                0 30px 60px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            animation: fadeUp 1s ease;
+            max-width: 900px;
+            width: 100%;
+        }
+        
+        /* Couple Names */
+        .couple-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        
+        .name-card {
+            padding: 1.2rem 2rem;
+            border-radius: 18px;
+            text-align: center;
+            min-width: 160px;
+            transition: all 0.3s;
+        }
+        
+        .name-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .kerker-card {
+            background: linear-gradient(135deg, rgba(124, 77, 255, 0.15), rgba(124, 77, 255, 0.3));
+            border: 2px solid rgba(124, 77, 255, 0.4);
+            box-shadow: 0 10px 20px rgba(124, 77, 255, 0.2);
+        }
+        
+        .goblin-card {
+            background: linear-gradient(135deg, rgba(255, 64, 129, 0.15), rgba(255, 64, 129, 0.3));
+            border: 2px solid rgba(255, 64, 129, 0.4);
+            box-shadow: 0 10px 20px rgba(255, 64, 129, 0.2);
+        }
+        
+        .real-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        
+        .nickname {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.3rem;
+        }
+        
+        .kerker-nickname {
+            color: var(--kerker-color);
+            animation: glow 3s infinite;
+        }
+        
+        .goblin-nickname {
+            color: var(--goblin-color);
+            animation: glow 3s infinite 1.5s;
+        }
+        
+        .heart-connector {
+            font-size: 2.5rem;
+            color: #fff;
+            filter: drop-shadow(0 0 8px rgba(255, 64, 129, 0.7));
+            animation: pulse 2s infinite;
+        }
+        
+        /* Title Styles */
+        .title {
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--kerker-color), var(--goblin-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+        
+        .subtitle {
+            color: #b0b0d0;
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        
+        /* Countdown Display */
+        .big-day {
+            font-size: 5rem;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--kerker-color), var(--goblin-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 40px rgba(124, 77, 255, 0.4);
+            line-height: 1;
+            margin: 1rem 0;
+        }
+        
+        .time-display {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #d0d0ff;
+            margin-bottom: 2rem;
+        }
+        
+        /* Form Elements */
+        .form-control {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            color: white;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--kerker-color);
+            box-shadow: 0 0 0 3px rgba(124, 77, 255, 0.2);
+            color: white;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, var(--kerker-color), #9d7aff);
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(124, 77, 255, 0.3);
+        }
+        
+        /* Security Elements */
+        .security-note {
+            color: #ff6b6b;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .attempt-counter {
+            background: rgba(255, 107, 107, 0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        /* Image Gallery */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .love-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .love-img:hover {
+            transform: translateY(-5px);
+            border-color: var(--goblin-color);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .main-image {
+            width: 100%;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 20px;
+            margin: 1.5rem 0;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Our Story Section */
+        .story-section {
+            background: linear-gradient(135deg, rgba(124, 77, 255, 0.05), rgba(255, 64, 129, 0.05));
+            border-radius: 20px;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .story-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #fff;
+            font-weight: 700;
+        }
+        
+        .story-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .story-text {
+            flex: 1;
+            min-width: 300px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #d0d0ff;
+        }
+        
+        .highlight {
+            color: var(--kerker-color);
+            font-weight: 700;
+        }
+        
+        .highlight-pink {
+            color: var(--goblin-color);
+            font-weight: 700;
+        }
+        
+        /* Fake hints */
+        .fake-hint {
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            text-align: center;
+            font-style: italic;
+        }
+        
+        /* Footer note */
+        .footer-note {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a0a0c0;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .floating {
+            animation: float 5s ease-in-out infinite;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .big-day {
+                font-size: 3.5rem;
+            }
+            
+            .couple-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .heart-connector {
+                transform: rotate(90deg);
+            }
+            
+            .angry-text {
+                font-size: 1.5rem;
+            }
+            
+            .angry-emoji {
+                font-size: 3.5rem;
+            }
+            
+            .login-card, .love-card {
+                padding: 1.5rem;
+            }
+            
+            .name-card {
+                padding: 1rem 1.5rem;
+                min-width: 140px;
+            }
+            
+            .nickname {
+                font-size: 1.7rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .image-gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            body {
+                padding: 10px;
+            }
+        }
+        
+        /* Love Message Box */
+        .love-message-box {
+            background: linear-gradient(135deg, rgba(124, 77, 255, 0.1), rgba(255, 64, 129, 0.1));
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        
+        /* Security Status */
+        .security-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            background: rgba(0, 255, 0, 0.1);
+            margin: 1rem auto;
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- Security Overlay (Angry Message) -->
+    <div class="security-overlay" id="securityOverlay">
+        <div class="angry-message">
+            <div class="angry-emoji" id="angryEmoji">😡</div>
+            <div class="angry-text" id="angryText">You Chop Sl Me Hy!</div>
+            <div class="warning-text" id="warningText">Access Denied! Wrong date entered!</div>
+            <div class="mb-3">
+                <span class="attempt-counter">Attempt: <span id="attemptCount">1</span>/3</span>
+            </div>
+            <button class="security-btn" onclick="closeAngryPopup()">
+                OK, I'LL TRY AGAIN
+            </button>
+        </div>
+    </div>
+    
+    <!-- Login Page -->
+    <div class="login-card text-center " id="loginBox">
+        <div class="couple-container d-flex">
+            <div class="name-card kerker-card">
+                <div class="real-name">Reach</div>
+                <div class="m-2 m-2 card-img-top ">
+                  <!-- <img src="https://i.pinimg.com/1200x/55/32/23/553223c8ccac4dfa694861cab760f7ea.jpg" alt="" class="rounded-circle w-25  "> -->
+             <img src="https://i.pinimg.com/736x/74/71/eb/7471eb7c32343ceedb7ae81f672ff970.jpg" alt="" class="rounded-circle w-25  ">
+
+                </div>
+                <div class="nickname kerker-nickname">KerKer</div>
+                <div class="role">❤️ My Love</div>
+            </div>
+            
+            <div class="heart-connector">
+                <i class="bi bi-heart-fill"></i>
+            </div>
+            
+            <div class="name-card goblin-card">
+                <div class="real-name">June</div>    
+                <div class="m-2 card-img-top">
+                  <img src="https://i.pinimg.com/736x/01/66/ca/0166cac7961e908c351c8244de638bea.jpg" alt="" class="rounded-circle w-25  ">
+                </div>
+        
+                <div class="nickname goblin-nickname">Goblin</div>
+                <div class="role">💜 My Love</div>
+            </div>
+        </div>
+        
+        <h1 class="title">Secure Love Portal</h1>
+        <p class="subtitle">Enter our secret date to continue</p>
+        
+        <!-- Fake hints to confuse -->
+        <!-- <div class="fake-hint">Hint: It's a special day in autumn</div>
+        <div class="fake-hint">(Not our birthdays!)</div> -->
+        
+        <div class="mb-4 mt-3">
+            <label for="loginDate" class="form-label">Our Secret Date</label>
+            <input type="date" id="loginDate" class="form-control" min="2020-01-01" max="2030-12-31">
+            <!-- <div class="fake-hint">Choose any date between 2020-2030</div> -->
+        </div>
+        
+        <button class="btn btn-primary w-100 mb-3" onclick="attemptLogin()">
+            <i class="bi bi-shield-lock me-2"></i> Access Love Portal
+        </button>
+        
+        <div id="error" class="text-warning mt-2"></div>
+        
+        <!-- <div class="security-note">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>Secure access only. Wrong attempts will trigger security.</span>
+        </div> -->
+        
+        <!-- <div class="footer-note">
+            <small>Only September 21, 2025 will unlock the portal</small>
+        </div> -->
+    </div>
+    
+    <!-- Love Countdown Page -->
+    <div class="love-card hidden" id="loveBox">
+        <!-- Header with names -->
+        <div class="d-flex justify-content-between align-items-start mb-4">
+            <div>
+                <h1 class="title">KerKer 💜 Goblin</h1>
+                <p class="subtitle">Together since September 21, 2025</p>
+            </div>
+            <button class="btn btn-outline-light btn-sm" onclick="backToLogin()">
+                <i class="bi bi-box-arrow-left"></i> Logout
+            </button>
+        </div>
+        
+        <!-- Couple Names Display -->
+        <div class="couple-container mb-5">
+            <div class="name-card kerker-card floating">
+                <div class="real-name">Reach</div>
+        <div class="m-2 card-img-top">
+                  <img src="reach.jpg" alt="" class="rounded-circle w-75  ">
+                </div>
+                <div class="nickname kerker-nickname">KerKer</div>
+                <div class="role">My Prince</div>
+            </div>
+            
+            <div class="heart-connector">
+                <i class="bi bi-heart-fill"></i>
+            </div>
+            
+            <div class="name-card goblin-card floating" style="animation-delay: 2.5s;">
+                <div class="real-name">June</div>
+                                <div class="m-2 card-img-top">
+                  <img src="goblin.jpg" alt="" class="rounded-circle w-75  ">
+                </div>
+                <div class="nickname goblin-nickname">Goblin</div>
+                <div class="role">My Princess</div>
+            </div>
+        </div>
+        
+        <!-- Countdown Display -->
+        <div class="text-center mb-5">
+            <h3 class="mb-3">Our Love Journey</h3>
+            <div class="big-day" id="days">0</div>
+            <h4 class="mb-3">DAYS TOGETHER 💜</h4>
+            <div id="time" class="time-display">0h 0m 0s</div>
+        </div>
+        
+        <!-- Security Status 
+        <div class="text-center mb-4">
+            <div class="security-status">
+                <i class="bi bi-shield-check" style="color: #00ff00; font-size: 1.5rem;"></i>
+                <div>
+                    <div class="fw-bold">Portal Status: SECURE</div>
+                    <small>Access granted to: KerKer & Goblin</small>
+                </div>
+            </div>
+        </div>-->
+        
+        <!-- Our Story Section -->
+        <div class="story-section">
+            <h4 class="story-title">Our Love Story</h4>
+            <div class="story-content">
+                <div class="story-text">
+                    <p>This is the story of <span class="highlight">KerKer (Reach)</span> and <span class="highlight-pink">Goblin (June)</span>, two souls who found each other and began their beautiful journey on <strong>September 21, 2025</strong>.</p>
+                    <p>From that special day forward, every moment has been filled with laughter, understanding, and growing love. <span class="highlight">KerKer</span> brings strength and warmth, while <span class="highlight-pink">Goblin</span> brings joy and light to every day.</p>
+                    <p>Together, they're building memories that will last a lifetime, counting each day as a blessing in their shared journey.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Love Image -->
+        <div class="mb-4 text-center">
+            <h5 class="mb-3">Our Start Love...</h5>
+            <img src="WE11.JPG" 
+                 alt="KerKer & Goblin's Love" class="main-image" id="mainLoveImage">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+                <video 
+                    class="w-100"
+                    autoplay
+                    muted
+                    loop
+                    playsinline>
+  <source src="mv4.mp4" type="video/mp4">
+
+                    </video>
+            </div>
+        
+        <!-- Image Gallery -->
+        <h5 class="text-center mb-3">Our Beautiful Moments</h5>
+        <div class="image-gallery" id="imageGallery">
+            <!-- Images will be loaded here -->
+        </div>
+        
+        <!-- Love Message Box 
+        <div class="love-message-box">
+            <h4><i class="bi bi-heart-fill me-2" style="color: #ff4081;"></i>Welcome to Our Secret World</h4>
+            <p class="mb-0 mt-2">This portal is protected by our love. Only those who know our special date can enter.</p>
+        </div>
+        
+        <div class="footer-note">
+            <p>Every day with you is a blessing, my love 💜</p>
+            <small>Protected by love since September 21, 2025 | Counting every precious moment together - KerKer & Goblin</small>
+        </div>
+        -->
+    </div>
+
+    <script>
+        // Security configuration
+        const CORRECT_DATE = "2025-09-21";
+        const MAX_ATTEMPTS = 3;
+        const START_DATE = new Date("2025-09-21T00:00:00");
+        
+        let loginAttempts = 0;
+        let timer = null;
+        
+        // Angry emojis and messages
+        const ANGRY_EMOJIS = ["😡", "🤬", "👿", "💢", "⚡", "🔥", "❌", "🚫"];
+        const ANGRY_MESSAGES = [
+            "You Chop Sl Me Hy!🤬",
+            "You Chop Sl Me Hy!🤬",
+            "You Chop Sl Me Hy!🤬",
+            "You Chop Sl Me Hy!😡",
+            "You Chop Sl Me Hy!😡"
+        ];
+        const WARNING_MESSAGES = [
+            "Wrong date! This is not our special day!",
+            "Incorrect! You don't know our love date?",
+            "False attempt! Our love is not that date!",
+            "Security breach detected! Wrong date!",
+            "Unauthorized access! Date is incorrect!"
+        ];
+        
+        // Sample images for the gallery
+        const imageUrls = [
+            "WE2.JPG",
+            "WE3.JPG",
+            "WE4.JPG",
+            "WE5.JPG",
+            "WE6.JPG",
+            "WE7.JPG",
+            "WE8.JPG",
+            "J1.JPG",
+            "J2.JPG",
+
+        
+        
+          ];
+        
+        // Initialize the image gallery
+        function initImageGallery() {
+            const gallery = document.getElementById('imageGallery');
+            gallery.innerHTML = '';
+            
+            imageUrls.forEach(url => {
+                const img = document.createElement('img');
+                img.src = url;
+                img.className = 'love-img';
+                img.alt = 'KerKer & Goblin moment';
+                img.onclick = () => {
+                    document.getElementById('mainLoveImage').src = url;
+                };
+                gallery.appendChild(img);
+            });
+        }
+        
+        // Attempt login with security
+        function attemptLogin() {
+            const input = document.getElementById("loginDate").value;
+            
+            if (input === CORRECT_DATE) {
+                // Successful login
+                loginAttempts = 0;
+                document.getElementById("loginBox").classList.add("hidden");
+                document.getElementById("loveBox").classList.remove("hidden");
+                initImageGallery();
+                startCounter();
+                
+                // Log success
+                console.log("%c ✅ ACCESS GRANTED: KerKer & Goblin's Love Portal", "color: #00ff00; font-size: 14px; font-weight: bold;");
+                console.log("%c Reach 'KerKer' & June 'Goblin' - Together since September 21, 2025", "color: #ff4081;");
+            } else {
+                // Failed login
+                loginAttempts++;
+                document.getElementById("attemptCount").textContent = loginAttempts;
+                
+                // Show angry popup
+                showAngryPopup();
+                
+                // Clear the input
+                document.getElementById("loginDate").value = "";
+                
+                // Log failed attempt
+                console.warn(`%c 🚫 SECURITY ALERT: Failed login attempt ${loginAttempts}/3`, "color: #ff4757; font-size: 12px;");
+                
+                // If max attempts reached, disable login for a while
+                if (loginAttempts >= MAX_ATTEMPTS) {
+                    setTimeout(() => {
+                        showMaxAttemptsPopup();
+                    }, 1000);
+                }
+            }
+        }
+        
+        // Show angry popup with random angry content
+        function showAngryPopup() {
+            const overlay = document.getElementById("securityOverlay");
+            const emoji = document.getElementById("angryEmoji");
+            const text = document.getElementById("angryText");
+            const warning = document.getElementById("warningText");
+            
+            // Random angry content
+            emoji.textContent = ANGRY_EMOJIS[Math.floor(Math.random() * ANGRY_EMOJIS.length)];
+            text.textContent = ANGRY_MESSAGES[Math.floor(Math.random() * ANGRY_MESSAGES.length)];
+            warning.textContent = WARNING_MESSAGES[Math.floor(Math.random() * WARNING_MESSAGES.length)];
+            
+            // Add angry sound effect
+            try {
+                const context = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = context.createOscillator();
+                const gainNode = context.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(context.destination);
+                
+                oscillator.frequency.value = 300;
+                oscillator.type = 'sawtooth';
+                
+                gainNode.gain.setValueAtTime(0.3, context.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.5);
+                
+                oscillator.start(context.currentTime);
+                oscillator.stop(context.currentTime + 0.5);
+            } catch (e) {
+                console.log('\x07');
+            }
+            
+            // Show overlay
+            overlay.classList.add("active");
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // Show max attempts popup
+        function showMaxAttemptsPopup() {
+            const overlay = document.getElementById("securityOverlay");
+            const emoji = document.getElementById("angryEmoji");
+            const text = document.getElementById("angryText");
+            const warning = document.getElementById("warningText");
+            
+            emoji.textContent = "🚫";
+            text.textContent = "MAXIMUM ATTEMPTS REACHED!";
+            warning.textContent = "You've failed 3 times. Portal locked for 30 seconds.";
+            
+            // Disable login for 30 seconds
+            const loginBtn = document.querySelector('#loginBox .btn-primary');
+            const dateInput = document.getElementById('loginDate');
+            
+            if (loginBtn && dateInput) {
+                loginBtn.disabled = true;
+                loginBtn.innerHTML = '<i class="bi bi-clock me-2"></i> Portal Locked (30s)';
+                dateInput.disabled = true;
+                
+                // Countdown for lockout
+                let seconds = 30;
+                const countdown = setInterval(() => {
+                    seconds--;
+                    loginBtn.innerHTML = `<i class="bi bi-clock me-2"></i> Portal Locked (${seconds}s)`;
+                    
+                    if (seconds <= 0) {
+                        clearInterval(countdown);
+                        loginBtn.disabled = false;
+                        loginBtn.innerHTML = '<i class="bi bi-shield-lock me-2"></i> Access Love Portal';
+                        dateInput.disabled = false;
+                        loginAttempts = 0;
+                        document.getElementById("attemptCount").textContent = "1";
+                    }
+                }, 1000);
+            }
+            
+            overlay.classList.add("active");
+        }
+        
+        // Close angry popup
+        function closeAngryPopup() {
+            const overlay = document.getElementById("securityOverlay");
+            overlay.classList.remove("active");
+            document.body.style.overflow = 'auto';
+            document.getElementById("loginDate").focus();
+        }
+        
+        // Start the love counter
+        function startCounter() {
+            function updateCounter() {
+                const now = new Date();
+                const diff = now - START_DATE;
+                
+                const days = Math.floor(diff / 86400000);
+                const hours = Math.floor(diff / 3600000) % 24;
+                const minutes = Math.floor(diff / 60000) % 60;
+                const seconds = Math.floor(diff / 1000) % 60;
+                
+                document.getElementById("days").innerText = days.toLocaleString();
+                document.getElementById("time").innerText = 
+                    `${hours.toString().padStart(2, '0')}h ${minutes.toString().padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`;
+                
+                // Special messages for milestones
+                if (days === 100) {
+                    showMilestoneMessage("100 days together! 💜");
+                }
+            }
+            
+            updateCounter();
+            timer = setInterval(updateCounter, 1000);
+        }
+        
+        // Show milestone message
+        function showMilestoneMessage(message) {
+            const notification = document.createElement('div');
+            notification.innerText = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(90deg, var(--kerker-color), var(--goblin-color));
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                z-index: 1000;
+                font-weight: bold;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+                animation: fadeUp 0.5s ease;
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateY(-20px)';
+                setTimeout(() => notification.remove(), 500);
+            }, 5000);
+        }
+        
+        // Return to login page
+        function backToLogin() {
+            clearInterval(timer);
+            document.getElementById("loveBox").classList.add("hidden");
+            document.getElementById("loginBox").classList.remove("hidden");
+            document.getElementById("error").innerText = "";
+            document.getElementById("loginDate").value = "";
+            document.getElementById("loginDate").focus();
+            loginAttempts = 0;
+            document.getElementById("attemptCount").textContent = "1";
+        }
+        
+        // Set random default date (not the correct one)
+        document.addEventListener('DOMContentLoaded', function() {
+            const wrongDates = [
+                "2024-02-14",
+                "2025-12-25",
+                "2025-06-21",
+                "2025-03-14",
+                "2025-10-31"
+            ];
+            
+            const randomDate = wrongDates[Math.floor(Math.random() * wrongDates.length)];
+            document.getElementById('loginDate').value = randomDate;
+            
+            // Security logging
+            console.log("%c 🔒 SECURE PORTAL INITIALIZED", "color: #7c4dff; font-size: 12px; font-weight: bold;");
+            console.log("%c Only KerKer & Goblin know the correct date", "color: #ff4081;");
+            
+            // Add fun title effect
+            document.title = "KerKer 💜 Goblin | Secure Love Portal";
+        });
+        
+        // Prevent right-click and inspect element
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            showAngryPopup();
+            return false;
+        });
+        
+        // Prevent F12 key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
+                e.preventDefault();
+                showAngryPopup();
+                return false;
+            }
+        });
+        
+        // Handle Enter key in date input
+        document.getElementById('loginDate').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                attemptLogin();
+            }
+        });
+    </script>
+</body>
+</html>
